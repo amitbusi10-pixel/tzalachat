@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VER = '0.3.0', KEY = 'tzalachat.v1', C = window.Calc, H = window.Cal, app = document.getElementById('app');
+var VER = '0.5.0', KEY = 'tzalachat.v1', C = window.Calc, H = window.Cal, app = document.getElementById('app');
 var MEALS = [['בוקר', '#E0A100'], ['צהריים', '#D8432B'], ['ביניים', '#2E8B57'], ['ערב', '#7a5bb5']];
 var FLAGS = [['preg', 'היריון'], ['nurse', 'הנקה'], ['insulin', 'סוכרת עם אינסולין או כדורים שמורידים סוכר'], ['kidney', 'מחלת כליות'], ['ed', 'הפרעת אכילה, בהווה או בעבר'], ['ill', 'מחלת לב, כבד או סרטן, או אחרי ניתוח קיצור קיבה']];
 var ACT = [['ישיבה רוב היום', 'משרד, נהיגה, לימודים'], ['תנועה בחלק מהיום', 'הרבה עמידה או הליכה'], ['עבודה פיזית', 'על הרגליים או סחיבה רוב היום']];
@@ -54,7 +54,7 @@ function go(n, o) { document.getElementById('toast').className = ''; S = Object.
 // תנועה קצרה במעבר בין מסכים. לא מעכבת לחיצות
 function move(c) { app.className = c; }
 function home() { S = { n: 'home' }; history.replaceState({ s: S, day: day }, ''); render(); scrollTo(0, 0); }
-window.addEventListener('popstate', function (e) { S = (e.state && e.state.s) || { n: 'home' }; if (e.state && e.state.day) day = e.state.day; clearTimeout(auto); render(); move(DB.profile ? 'fade' : 'bw'); });
+window.addEventListener('popstate', function (e) { S = (e.state && e.state.s) || { n: 'home' }; if (e.state && e.state.day) day = e.state.day; clearTimeout(auto); render(); move(asking() ? 'bw' : 'fade'); });
 
 // ---------- פתיחה ראשונה ----------
 var auto = 0, autoAt = 0; // מעבר אוטומטי אחרי בחירה אחת
@@ -64,8 +64,10 @@ var ASK = { sex: 'מה המין?', age: 'מה הגיל?', height: 'מה הגוב
 var KICK = { sex: 'נעים להכיר', age: 'ממשיכים', height: 'יופי', weight: 'צעד אחר צעד', waist: 'כבר באמצע', act: 'קצת על היום שלך', flags: 'כדי לשמור עליך', kosher: 'כמעט סיימנו', goal: 'שאלה אחרונה' };
 var HELP = { sex: 'נדרש רק לנוסחת החישוב.', age: 'האפליקציה מיועדת לגיל 19 ומעלה.', weight: 'עדיף בבוקר, לפני האוכל.', waist: 'רשות. מודדים באמצע, בין הצלע התחתונה לעצם האגן, אחרי נשיפה. זה מדד טוב יותר ממשקל לבד.', act: 'את האימונים רושמים בנפרד, אז לא סופרים אותם כאן.', flags: 'רשות. כך האפליקציה יודעת מתי לא להציע ירידה במשקל.', kosher: 'האפליקציה תזכור מתי אכלת בשר, ותגיד ממתי אפשר חלבי. אפשר לשנות בהגדרות.' };
 function hiV() {
-  return '<div class="hi"><div class="hi-in">' + '<svg viewBox="0 0 350 290" width="250" style="max-width:80%" role="img" aria-label="היי"><g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M17 70V230M6 70V104Q6 118 17 118Q28 118 28 104V70"/><path d="M340 230V70Q325 84 325 130Q325 150 340 152"/></g><circle cx="175" cy="145" r="132" fill="#fff"/><g class="spin">' + arc(0, .17, MEALS[0][1]) + arc(.17, .43, MEALS[1][1]) + arc(.43, .5, MEALS[2][1]) + arc(.5, .62, MEALS[3][1]) + arc(.62, 1, '#e9e8ef') + '</g><text x="175" y="164" font-weight="700" font-size="58" fill="#1d1b2e" text-anchor="middle">היי</text></svg><h1>כיף שבאת לשולחן</h1><p>כמה שאלות קצרות, ונסדר צלחת שמתאימה בדיוק לך.</p></div><div class="hi-ft"><button class="cta yl" data-a="start">יאללה, מתחילים</button><p>הכול נשמר רק במכשיר שלך</p></div></div>';
+  return '<div class="hi"><div class="hi-in">' + '<svg viewBox="0 0 350 290" width="250" style="max-width:80%" role="img" aria-label="היי"><g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M17 70V230M6 70V104Q6 118 17 118Q28 118 28 104V70"/><path d="M340 230V70Q325 84 325 130Q325 150 340 152"/></g><circle cx="175" cy="145" r="132" fill="#fff"/><g class="spin">' + arc(0, .17, MEALS[0][1]) + arc(.17, .43, MEALS[1][1]) + arc(.43, .5, MEALS[2][1]) + arc(.5, .62, MEALS[3][1]) + arc(.62, 1, '#e9e8ef') + '</g><text x="175" y="164" font-weight="700" font-size="58" fill="#1d1b2e" text-anchor="middle">היי</text></svg><h1>כיף שבאת לשולחן</h1><p>כמה שאלות קצרות, ונסדר צלחת שמתאימה בדיוק לך.</p></div><div class="hi-ft"><button class="cta yl" data-a="start">יאללה, מתחילים</button>' + (S.redo ? '<button class="lnk" style="color:#fff;margin-top:6px" data-a="close">חזרה בלי לשנות</button>' : '') + '<p>הכול נשמר רק במכשיר שלך</p></div></div>';
 }
+// השאלון מוצג בפעם הראשונה, או כשביקשו למלא אותו שוב מההגדרות
+function asking() { return !DB.profile || S.n === 'on' && !!S.redo; }
 function onboard() {
   if (S.step === undefined) return hiV();
   var k = STEPS[S.step], i = S.step, d = draft, h = '<div class="ob"><div class="ob-top"><button class="ic" data-a="back" aria-label="חזרה">›</button><div class="dots" role="img" aria-label="שאלה ' + (i + 1) + ' מתוך ' + STEPS.length + '">' + STEPS.map(function (_, j) { return '<i class="' + (j === i ? 'on' : j < i ? 'ok' : '') + '"></i>'; }).join('') + '</div><span class="ic"></span></div><div class="mv"><p class="kick">' + KICK[k] + '</p><h1>' + ASK[k] + '</h1>' + (HELP[k] ? '<p class="help">' + HELP[k] + '</p>' : '');
@@ -135,7 +137,7 @@ function homeV() {
   x += '<div class="ti"><button class="g" data-a="' + (wk.length ? 'tab' : 'work') + '" data-v="works">אימון<b>' + (wk.length ? esc(wk.length > 1 ? wk.length + ' אימונים' : wk[0].name) : 'עוד לא נרשם') + '</b>' + (wk.length ? wk.reduce(function (s, w) { return s + w.min; }, 0) + ' דקות' + (quiet ? '' : ', נוספו ' + f0(r.bonus)) : 'לחיצה להוספה') + '</button><button class="p" data-a="weigh">משקל<b>' + (h ? 'רישום' : f1(last ? last.kg : kgOn(day)) + ' ק״ג') + '</b>' + (last && last.d === day ? 'נשקל ביום הזה' : 'לחיצה לשקילה') + '</button></div>';
   x += '<div class="pad">' + MEALS.map(function (m, i) {
     var l = L.filter(function (f) { return f.m === i; }); if (!l.length) return '';
-    return '<section class="meal"><div class="row"><b><i style="background:' + m[1] + '"></i>' + m[0] + '</b></div>' + l.map(function (f) { return '<button class="li" data-a="edit" data-id="' + f.id + '"><span>' + esc(f.name) + '<small>' + esc(f.lbl) + '</small></span>' + (h ? '' : '<b>' + f0((f.n[0] || 0) * f.g / 100) + '</b>') + '</button>'; }).join('') + '</section>';
+    return '<section class="meal"><div class="row"><b><i style="background:' + m[1] + '"></i>' + m[0] + '</b></div>' + l.map(function (f) { return '<button class="li" data-a="edit" data-id="' + f.id + '"><span>' + esc(nick(f.name)) + '<small>' + esc(f.lbl) + '</small></span>' + (h ? '' : '<b>' + f0((f.n[0] || 0) * f.g / 100) + '</b>') + '</button>'; }).join('') + '</section>';
   }).join('') + (L.length ? '' : '<p class="mut" style="text-align:center;padding:14px 0">עוד לא נרשם אוכל. מתחילים מ"+ אוכל".</p>') + '<p class="mut" style="text-align:center;font-size:13px;margin-top:14px">גרסה <bdi>' + VER + '</bdi></p></div>';
   return x + bar('home');
 }
@@ -186,7 +188,7 @@ function pack(j, src) {
   var l = j.foods, o = [], i = 0;
   return new Promise(function (ok) {
     (function part() {
-      for (var e = Math.min(l.length, i + 400); i < e; i++) { var f = l[i], n = f[2]; while (n.length < KEYS.length) n.push(null); o.push({ code: f[0], name: f[1], n: n, u: f[3], t: f[4], src: src || f[5] || 0, k: ' ' + norm(f[1]) + ' ' }); }
+      for (var e = Math.min(l.length, i + 400); i < e; i++) { var f = l[i], n = f[2]; while (n.length < KEYS.length) n.push(null); o.push({ code: f[0], name: f[1], n: n, u: f[3], t: f[4], src: src || f[5] || 0, k: ' ' + (NICK[f[1]] ? norm(NICK[f[1]]) + ' ' : '') + norm(f[1]) + ' ' }); }
       if (i < l.length) setTimeout(part); else ok(o);
     })();
   });
@@ -214,10 +216,11 @@ function find(t) {
     var s = 0;
     for (var i = 0; i < t.length; i++) {
       var w = f.k.indexOf(' ' + t[i] + ' '), a = f.k.indexOf(' ' + t[i]), b = f.k.indexOf(t[i]);
-      if (b < 0) return null;
+      if (b < 0 || a < 0 && /^\d/.test(t[i])) return null; // 5% לא מוצא 0.5%
       s += w >= 0 ? 30 - Math.min(24, w) : a >= 0 ? 16 - Math.min(14, a) : 0;
     }
     if (f.k.indexOf(' ' + t.join(' ')) === 0) s += 14;
+    if (NICK[f.name] && norm(NICK[f.name]) === t.join(' ')) s += 40; // שם מדויק תמיד ראשון
     if (ODD.test(f.name)) s -= 12; else if (BASIC.test(f.name)) s += 4;
     if (COMMON[f.code]) s += 22; if (f.src === 4) s -= 14; else if (f.src === 2) s += 6;
     return { f: f, s: s - f.name.length / 9 + (f.own ? 25 : 0) + Math.min(20, (used[f.name] || 0) * 8) };
@@ -229,22 +232,83 @@ var COMMON = {}; '3201 1564 1561 1570 1919 2062 1995 8348 8886 1640 1886 1898 32
 var shown = [];
 function results() {
   var el = document.getElementById('res'), inp = document.getElementById('q'); if (!el || !inp) return;
-  var q = inp.value.trim(), h = hide(); S.q = q;
+  var q = inp.value.trim(), h = hide(); S.q = q; S.k = null;
   shown = q ? search(q) : recent();
-  var x = q ? '' : shown.length ? '<h2 style="margin-top:16px">אכלת לאחרונה</h2>' : '<p class="mut" style="padding:18px 0">כותבים מה אכלת, למשל קוטג׳, פיתה או סלט.</p>';
+  var x = q ? '' : shown.length ? '<h2 style="margin-top:16px">אכלת לאחרונה</h2>' : '';
   if (q && !foods) x += foodsErr ? '<p class="note warn">רשימת המאכלים לא נטענה. <button class="lnk" data-a="refood">לנסות שוב</button></p>' : '<p class="mut" style="padding:12px 0">טוען את רשימת המאכלים...</p>';
   if (q && foods && !shown.length) x += '<p style="padding:16px 0">לא נמצא "' + esc(q) + '". אפשר לנסות מילה אחת, או להוסיף ידנית מהתווית.</p>';
-  el.innerHTML = x + shown.map(function (f, i) { return '<button class="li" data-a="choose" data-i="' + i + '"><span>' + esc(f.name) + '<small>' + (f.own ? 'מאכל שלי, ' : '') + (h ? '' : f0(f.n[0]) + ' קלוריות ב-100 גרם') + (f.src === 4 ? ', מוצר סופר' : '') + (DB.opt.kosher && TAGS[tagOf(f)] ? ', ' + TAGS[tagOf(f)] : '') + '</small></span><b aria-hidden="true">+</b></button>'; }).join('');
+  if (!q && foods) { var had = {}; shown.forEach(function (f) { had[f.name] = 1; }); shown = shown.slice(0, 6); S.cut = shown.length; shown = shown.concat(POP.map(function (c) { return foods.filter(function (f) { return f.code === c; })[0]; }).filter(function (f) { return f && !had[f.name]; })); } else S.cut = -1;
+  el.innerHTML = x + shown.map(function (f, i) { return (i === S.cut ? '<h2 style="margin-top:18px">נפוצים</h2>' : '') + quickRow(f, i, h); }).join('') + (S.cnt ? '<div class="fin"><button class="cta w" data-a="close">סיום, ' + (S.cnt === 1 ? 'נוסף מאכל אחד' : 'נוספו ' + S.cnt + ' מאכלים') + '</button></div>' : '');
+}
+// הוספה בלחיצה אחת: עד 3 גדלים נפוצים, והראשון ברשימה הוא ברירת המחדל
+var POP = [1564, 1570, 494, 8886, 1919, 3225, 3201, 3793, 3663, 3895, 2721, 818, 805, 1360, 3459, 4806, 4648, 2581, 381, 4644];
+var ORDER = ['שקית', 'אצבע', 'יחידה בינונית', 'יחידה', 'עיגול/כדור', 'פרוסה בינונית', 'פרוסה', 'מנה בינונית', 'מנה', 'אריזה אישית', 'גביע', 'ספל', 'כוס', 'פחית', 'קופסה', 'כף', 'יחידה קטנה', 'יחידה גדולה', 'מנה קטנה', 'מנה גדולה', 'פרוסה דקה', 'פרוסה עבה', 'כפית', 'ריבוע/ קוביה', 'חבילה', 'אריזה', 'חפיסה', 'בקבוק קטן'];
+var FIRST = { 1564: 'יחידה', 4644: 'ריבוע/ קוביה', 494: 'גביע', 1640: 'כף', 1886: 'כף', 4443: 'כף', 4388: 'כפית', 4544: 'כפית', 4500: 'כפית', 4466: 'כף', 3703: 'כף', 3250: 'כוס', 3339: 'כוס', 1858: 'כף', 4697: 'יחידה' };
+var LABEL = { אריזה: 'חבילה', 'עיגול/כדור': 'כדור', 'ריבוע/ קוביה': 'קוביה', 'יחידה בינונית': 'בינוני', 'יחידה קטנה': 'קטן', 'יחידה גדולה': 'גדול' };
+function sizes(f) {
+  var u = f.u || [], l = [], has = function (n) { for (var i = 0; i < u.length; i++) if (u[i][0] === n && u[i][1] >= 3 && u[i][1] <= (n === 'שקית' ? 150 : 600)) return i + 1; return 0; };
+  function add(n) { var i = has(n); if (i && l.length < 3 && !l.some(function (x) { return x.ui === i || x.g === u[i - 1][1]; })) l.push({ ui: i, g: u[i - 1][1], t: LABEL[n] || n }); }
+  if (f.g && f.ui && u[f.ui - 1]) l.push({ ui: f.ui, g: u[f.ui - 1][1], t: LABEL[u[f.ui - 1][0]] || u[f.ui - 1][0] });
+  if (FIRST[f.code]) add(FIRST[f.code]);
+  var b = ORDER.filter(has)[0]; if (b) add(b);
+  ['יחידה', 'מנה', 'פרוסה'].forEach(function (k) { if (b === k + ' בינונית') { add(k === 'פרוסה' ? 'פרוסה דקה' : k + ' קטנה'); add(k === 'פרוסה' ? 'פרוסה עבה' : k + ' גדולה'); } });
+  if (b === 'אצבע') { add('חבילה'); add('אריזה'); }
+  ORDER.forEach(add);
+  if (!l.length) l = [100, 50, 25].map(function (g) { return { ui: 0, g: g, t: g + ' ג׳' }; });
+  if (f.g && !f.ui) l.unshift({ ui: 0, g: f.g, t: fx(f.g) + ' ג׳' });
+  return l.slice(0, 3);
+}
+function firstCount(f) { return f.g && f.ui ? f.a : 1; }
+function quickRow(f, i, h) {
+  var k = S.k && S.k.i === i ? S.k : null, z = sizes(f), s = z[k ? k.z : 0], c = k ? k.c : firstCount(f), g = s.g * c, pic = picOf(f.name), nm = esc(nick(f.name));
+  var x = '<div class="qr"><button class="li" data-a="choose" data-i="' + i + '">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy">' : '<i class="nop" aria-hidden="true"></i>') + '<span>' + nm + '<small>' + (f.own ? 'מאכל שלי, ' : '') + (c !== 1 ? fx(c) + ' × ' : '') + (s.ui ? s.t + ', ' : '') + fx(g) + ' ג׳' + (h ? '' : ', ' + f0((f.n[0] || 0) * g / 100) + ' קלוריות') + (DB.opt.kosher && TAGS[tagOf(f)] ? ', ' + TAGS[tagOf(f)] : '') + '</small></span></button><button class="pl' + (k ? ' ok' : '') + '" data-a="quick" data-i="' + i + '" aria-label="' + (k ? 'סגירת הכמות של ' : 'הוספת ') + nm + '">' + (k ? '✓' : '+') + '</button></div>';
+  if (k) x += '<div class="qe"><div class="qs"><button data-a="qc" data-v="-1" aria-label="פחות">−</button><b aria-live="polite">' + fx(c) + '</b><button data-a="qc" data-v="1" aria-label="עוד">+</button></div><div class="sel">' + z.map(function (y, j) { return '<button class="' + (j === k.z ? 'on' : '') + '" aria-pressed="' + (j === k.z) + '" data-a="qz" data-v="' + j + '">' + esc(y.t) + '</button>'; }).join('') + '<button data-a="edit" data-id="' + k.id + '">גרם</button></div></div>';
+  return x;
+}
+function quickSet() {
+  var k = S.k, f = shown[k.i], s = sizes(f)[k.z], g = s.g * k.c, a = s.ui ? k.c : g, now = (S.d || day) === today() && tagOf(f) === 'm';
+  var o = { id: k.id, d: day, m: S.m, name: f.name, n: f.n, u: f.u || [], t: tagOf(f), src: f.src || 0, at: DB.opt.kosher && now ? Date.now() : null, ui: s.ui, a: a, g: g, lbl: s.ui ? fx(a) + ' × ' + f.u[s.ui - 1][0] + ', ' + f0(g) + ' גרם' : f0(g) + ' גרם' }, old = 0;
+  DB.foods = DB.foods.map(function (x) { if (x.id !== k.id) return x; old = 1; o.at = x.at; return o; }); if (!old) DB.foods.push(o);
+  return save();
+}
+function requick() { var q = document.getElementById('q').value.trim(), l = shown, c = S.cut, h = hide(), el = document.getElementById('res'), t = el.querySelectorAll('.qr,.qe,.fin,h2'); if (q || c < 0) return drawQuick(l, h, el, t, -1); drawQuick(l, h, el, t, c); }
+function drawQuick(l, h, el, t, c) {
+  t.forEach(function (n) { n.remove(); });
+  el.insertAdjacentHTML('beforeend', (c > 0 ? '<h2 style="margin-top:16px">אכלת לאחרונה</h2>' : '') + l.map(function (f, i) { return (i === c ? '<h2 style="margin-top:18px">נפוצים</h2>' : '') + quickRow(f, i, h); }).join('') + (S.cnt ? '<div class="fin"><button class="cta w" data-a="close">סיום, ' + (S.cnt === 1 ? 'נוסף מאכל אחד' : 'נוספו ' + S.cnt + ' מאכלים') + '</button></div>' : ''));
 }
 function top(cls, t, extra) { return '<div class="hd ' + cls + '"><div class="row"><h1>' + t + '</h1><button class="lnk" data-a="close">סגירה</button></div>' + (extra || '') + '</div>'; }
 function mealSel(m) { return '<div class="sel" role="group" aria-label="ארוחה">' + MEALS.map(function (x, i) { return '<button class="' + (i === m ? 'on' : '') + '" aria-pressed="' + (i === m) + '" data-a="meal" data-v="' + i + '">' + x[0] + '</button>'; }).join('') + '</div>'; }
 function foodV() { fetchFoods(); return top('y', 'מה אכלת?', '<input class="srch" id="q" type="search" aria-label="חיפוש מאכל" placeholder="חיפוש מאכל" autocomplete="off" value="' + esc(S.q || '') + '">') + '<div class="pad"><div id="res"></div><button class="cta w" style="margin-top:16px" data-a="manual">הוספה ידנית מהתווית</button></div>'; }
 function amountV() {
   var f = S.f, u = [['גרם', 1]].concat(f.u || []), g = grams();
-  return top('y', esc(S.id ? 'עריכה' : 'כמה אכלת?')) + '<div class="pad"><h2>' + esc(f.name) + '</h2>' + kosherNote() + mealSel(S.m) + '<p class="q">במה מודדים?</p><div class="sel">' + u.slice(0, 12).map(function (x, i) { return '<button class="' + (i === S.u ? 'on' : '') + '" aria-pressed="' + (i === S.u) + '" data-a="unit" data-v="' + i + '">' + esc(x[0]) + (i ? ' <small style="color:inherit">' + fx(x[1]) + ' ג׳</small>' : '') + '</button>'; }).join('') + '</div><div class="big"><input id="amt" aria-label="כמות" inputmode="decimal" autocomplete="off" value="' + S.a + '"><span>' + esc(u[S.u][0]) + '</span></div><div id="calc" class="note">' + amountInfo(g) + '</div>' + (DB.opt.kosher ? tagSel(f) : '') + (SRC[f.src] && !hide() ? '<p style="margin-top:10px"><small>' + SRC[f.src] + '</small></p>' : '') + '<p class="err" id="err" role="alert"></p>' + (S.id ? '<button class="lnk" style="margin-top:10px" data-a="del">מחיקה מהיומן</button>' : '') + '</div><div class="sp"></div><div class="foot"><button class="cta" data-a="addfood">' + (S.id ? 'שמירה' : 'הוספה לצלחת') + '</button></div>';
+  return top('y', esc(S.id ? 'עריכה' : 'כמה אכלת?')) + '<div class="pad"><div id="pic">' + picV(g) + '</div><h2>' + esc(nick(f.name)) + '</h2>' + kosherNote() + mealSel(S.m) + '<p class="q">במה מודדים?</p><div class="sel">' + u.slice(0, 12).map(function (x, i) { return '<button class="' + (i === S.u ? 'on' : '') + '" aria-pressed="' + (i === S.u) + '" data-a="unit" data-v="' + i + '">' + esc(x[0]) + (i ? ' <small style="color:inherit">' + fx(x[1]) + ' ג׳</small>' : '') + '</button>'; }).join('') + '</div><div class="big"><input id="amt" aria-label="כמות" inputmode="decimal" autocomplete="off" value="' + S.a + '"><span>' + esc(u[S.u][0]) + '</span></div>' + gramBar(g) + '<div id="calc" class="note">' + amountInfo(g) + '</div>' + (DB.opt.kosher ? tagSel(f) : '') + (SRC[f.src] && !hide() ? '<p style="margin-top:10px"><small>' + SRC[f.src] + '</small></p>' : '') + '<p class="err" id="err" role="alert"></p>' + (S.id ? '<button class="lnk" style="margin-top:10px" data-a="del">מחיקה מהיומן</button>' : '') + '</div><div class="sp"></div><div class="foot"><button class="cta" data-a="addfood">' + (S.id ? 'שמירה' : 'הוספה לצלחת') + '</button></div>';
+}
+// מה נחשב "שלם" למאכל הזה: גביע, יחידה, פיתה ודומיהם. בלי כף, כי כף היא מידה ולא מוצר
+function whole(f) { var u = f.u || [], o = null; ['יחידה בינונית', 'יחידה', 'מנה בינונית', 'פיתה', 'גביע', 'כוס', 'פרוסה'].some(function (n) { return o = u.filter(function (x) { return x[0] === n && x[1] >= 15; })[0]; }); return o || null; }
+function picV(g) {
+  var src = picOf(S.f.name), w = whole(S.f), p = w ? Math.min(1, g / w[1]) : 1; if (!src) return '';
+  return '<div class="pic"><img src="' + src + '" alt="" class="' + (p < 1 ? 'dim' : '') + '">' + (p < 1 ? '<img src="' + src + '" alt="" style="clip-path:inset(0 0 0 ' + f0(100 - p * 100) + '%)"><i style="right:' + f0(p * 100) + '%"></i>' : '') + '</div>';
+}
+function part(g) {
+  var w = whole(S.f); if (!w || !g) return ''; var p = g / w[1], t = [[.25, 'רבע'], [.5, 'חצי'], [.75, 'שלושה רבעים']].filter(function (x) { return Math.abs(p - x[0]) < .02; })[0];
+  return (t ? t[1] + ' ' + w[0] : Math.abs(p - 1) < .02 ? w[0] + ' שלם'.replace('שלם', /ה$|כוס/.test(w[0].split(' ')[0]) ? 'שלמה' : 'שלם') : p < 1 ? f0(p * 100) + '% מתוך ' + w[0] : 'פי ' + fx(p) + ' מ' + w[0]) + ' של ' + fx(w[1]) + ' גרם' + (p < .98 && picOf(S.f.name) ? '. החלק הצבעוני הוא מה שאכלת.' : '');
+}
+function gramBar(g) {
+  var w = whole(S.f), m = w ? Math.max(100, Math.ceil(w[1] * (w[1] < 200 ? 2 : 1) / 10) * 10) : 300;
+  return '<div class="gb"><button data-a="gram" data-v="-10" aria-label="פחות 10 גרם">פחות 10 ג׳</button><input id="gr" type="range" min="0" max="' + m + '" step="5" value="' + Math.min(m, g) + '" aria-label="כמות בגרמים"><button data-a="gram" data-v="10" aria-label="עוד 10 גרם">עוד 10 ג׳</button></div>' +
+    (w ? '<div class="sel fr">' + [['רבע', .25], ['חצי', .5], ['שלושה רבעים', .75], ['הכול', 1]].map(function (x) { return '<button class="' + (Math.abs(g / w[1] - x[1]) < .02 ? 'on' : '') + '" data-a="part" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>' : '') + '<p class="mut" id="part">' + part(g) + '</p>';
+}
+// מעדכן את המסך בלי לצייר אותו מחדש, כדי שהגרירה תישאר חלקה
+function paint(g) {
+  document.getElementById('calc').innerHTML = amountInfo(g); document.getElementById('pic').innerHTML = picV(g); document.getElementById('part').textContent = part(g); var w = whole(S.f); if (w) app.querySelectorAll('[data-a=part]').forEach(function (b) { b.className = Math.abs(g / w[1] - b.dataset.v) < .02 ? 'on' : ''; });
+  var r = document.getElementById('gr'); if (document.activeElement !== r || +r.value !== g) r.value = Math.min(+r.max, g);
+}
+function setGrams(g) {
+  g = Math.max(0, Math.round(g)); S.u = 0; S.a = String(g); var a = document.getElementById('amt'); a.value = S.a; a.nextElementSibling.textContent = 'גרם';
+  app.querySelectorAll('[data-a=unit]').forEach(function (b, i) { b.className = i ? '' : 'on'; b.setAttribute('aria-pressed', String(!i)); }); paint(g);
 }
 function grams() { var u = [['גרם', 1]].concat(S.f.u || []), a = num(S.a); return a === null ? 0 : a * u[S.u][1]; }
-function amountInfo(g) { function v(i) { var n = S.f.n[i]; return n === null || n === undefined ? 'אין נתון' : fx(n * g / 100) + (i ? ' ג׳' : ''); } return hide() ? f0(g) + ' גרם' : '<b class="n" style="font-size:19px">' + v(0) + '</b> קלוריות, ' + f0(g) + ' גרם<br>חלבון ' + v(1) + ', שומן ' + v(2) + ', פחמימות ' + v(3); }
+function amountInfo(g) { function v(i) { var n = S.f.n[i]; return n === null || n === undefined ? 'אין נתון' : i ? fx(n * g / 100) + ' ג׳' : f0(n * g / 100); } return hide() ? f0(g) + ' גרם' : '<b class="n" style="font-size:19px">' + v(0) + '</b> קלוריות, ' + f0(g) + ' גרם<br>חלבון ' + v(1) + ', שומן ' + v(2) + ', פחמימות ' + v(3); }
 function manualV() {
   var F = [['nm', 'שם המאכל', 1], ['kc', 'קלוריות ל-100 גרם'], ['mp', 'חלבון, גרם'], ['mf', 'שומן, גרם'], ['mc', 'פחמימות, גרם'], ['mn', 'נתרן, מ״ג (רשות)'], ['ug', 'משקל יחידה אחת בגרם (רשות)']];
   return top('y', 'מאכל חדש', '<p>מעתיקים מהתווית, מהעמודה של 100 גרם.</p>') + '<div class="pad">' + F.map(function (f) { return '<label class="fld">' + f[1] + '<input id="' + f[0] + '" autocomplete="off"' + (f[2] ? ' maxlength="80" value="' + esc(S.q || '') + '"' : ' inputmode="decimal"') + '></label>'; }).join('') + '<p class="err" id="err" role="alert"></p></div><div class="sp"></div><div class="foot"><button class="cta" data-a="savemanual">המשך</button></div>';
@@ -354,15 +418,16 @@ function setV() {
   function i(k, t) { return '<label class="fld">' + t + '<input id="s_' + k + '" inputmode="decimal" autocomplete="off" value="' + (P[k] || '') + '"></label>'; }
   x += i('age', 'גיל') + i('height', 'גובה, ס״מ') + i('waist', 'היקף מותן, ס״מ (רשות)') + i('neck', 'היקף צוואר, ס״מ (רשות)') + (P.sex === 'f' ? i('hip', 'היקף ירכיים, ס״מ (רשות)') : '');
   x += '<label class="fld">יום רגיל, בלי אימונים<select id="s_act">' + ACT.map(function (a, j) { return '<option value="' + j + '"' + (P.act === j ? ' selected' : '') + '>' + a[0] + '</option>'; }).join('') + '</select></label><h2 style="margin-top:22px">מצב רפואי</h2>' + flagBox(P);
-  x += '<h2 style="margin-top:18px">המטרה</h2><div class="g" style="border-radius:22px;padding:4px 14px 16px;margin-top:8px">' + goalBox(P) + '</div><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:14px" data-a="saveset">שמירת הפרטים</button>';
+  x += '<h2 style="margin-top:18px">המטרה</h2><div class="g" style="border-radius:22px;padding:4px 14px 16px;margin-top:8px">' + goalBox(P) + '</div><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:14px" data-a="saveset">שמירת הפרטים</button><button class="cta w" style="margin-top:10px" data-a="redo">מילוי השאלון מחדש</button><p style="margin-top:6px"><small>היומן, השקילות והאימונים נשארים.</small></p>';
   x += '<h2 style="margin-top:28px">כשרות, שבת וחגים</h2><label class="fld">המתנה בין בשר לחלב<select id="o_kosher">' + WAIT.map(function (w) { return '<option value="' + w[0] + '"' + (DB.opt.kosher === w[0] ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label><label class="chk" style="margin-top:8px"><input type="checkbox" id="o_shab"' + (DB.opt.shab ? ' checked' : '') + '>תאריך עברי, שבת, חגים וצומות</label><label class="fld">זמני שבת לפי<select id="o_city">' + Object.keys(H.CITY).map(function (c) { return '<option value="' + c + '"' + (DB.opt.city === c ? ' selected' : '') + '>' + H.CITY[c][0] + '</option>'; }).join('') + '</select></label><p style="margin-top:8px"><small>נשמר מיד. הסימון בשרי, חלבי או פרווה הוא לפי שם המאכל, והוא לא אישור כשרות. הזמנים משוערים, כדאי לבדוק בלוח מקומי.</small></p>';
+  x += '<details style="margin-top:28px"><summary>מקורות התמונות</summary><p class="mut">חלק מהתמונות הן נחלת הכלל, ממשרד החקלאות של ארצות הברית ומ-Wikimedia Commons. אלה התמונות שמחייבות קרדיט. הן נחתכו, הרקע נוקה והגודל הוקטן:</p>' + PIC_BY.map(function (p) { return '<p><small><a href="' + esc(p[2]) + '" target="_blank" rel="noopener">' + esc(decodeURIComponent(p[2].split('File:')[1] || '').replace(/_/g, ' ')) + '</a>, ' + esc(p[0]) + ', ' + esc(p[1]) + '</small></p>'; }).join('') + '</details>';
   x += '<h2 style="margin-top:28px">הנתונים שלי</h2><p class="mut">הכול נשמר רק במכשיר הזה. מחיקת נתוני הדפדפן תמחק גם אותם, אז כדאי לשמור גיבוי מדי פעם.</p><button class="cta w" style="margin-top:10px" data-a="export">שמירת גיבוי לקובץ</button><label class="cta w" style="margin-top:10px;cursor:pointer;line-height:38px">שחזור מגיבוי<input id="imp" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="lnk" style="margin-top:14px;color:#a3210d" data-a="wipe">' + (S.sure ? 'לחיצה נוספת תמחק הכול לצמיתות' : 'מחיקת כל הנתונים') + '</button>';
   return x + '<h2 style="margin-top:24px">על החישובים</h2><p class="mut" style="font-size:14px">אלה הערכות סטטיסטיות, לא בדיקה רפואית ולא תחליף לרופא או דיאטן. אצל אדם מסוים הטעות יכולה להיות כמה מאות קלוריות. בזמן אימון, כאב בחזה, קוצר נשימה חריג או עילפון: להפסיק ולפנות לרופא.<br><br>המאכלים: מאגר התזונה הלאומי, משרד הבריאות, data.gov.il; השלמות מ-<bdi>USDA FoodData Central</bdi>; מוצרי סופר מ-<bdi>Open Food Facts</bdi> (openfoodfacts.org, רישיון ODbL). נלקחו ב-22.12.2026. הוצאה יומית: האקדמיות הלאומיות של ארה״ב, 2023. אימונים: <bdi>Compendium of Physical Activities 2024</bdi>. ויטמינים: ערכי DRI. יחס מותן לגובה: NICE.</p><p style="margin-top:16px"><small>גרסה ' + VER + '</small></p></div>';
 }
 
 function render() {
   app.className = '';
-  if (!DB.profile) { if (!draft) draft = { flags: [], act: null, goal: null }; app.innerHTML = onboard(); }
+  if (asking()) { if (!draft) draft = DB.profile ? Object.assign(editDraft(), { kosher: DB.opt.kosher }) : { flags: [], act: null, goal: null }; app.innerHTML = onboard(); }
   else {
     if (S.n === 'set' && !draft) draft = editDraft();
     if (S.n !== 'set') draft = null;
@@ -385,9 +450,10 @@ var A = {
     copy(d.from, d.v); if (!H.day(shift(d.v, -1)).rest) copy(shift(d.from, -1), shift(d.v, -1), 3);
     DB.foods = DB.foods.concat(add); if (save()) { day = d.v; history.replaceState({ s: S, day: day }, ''); render(); scrollTo(0, 0); toast('נוספו ' + add.length + ' מאכלים', function () { DB.foods = old; }); }
   },
-  start: function () { S = { n: 'on', step: 0 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); },
+  redo: function () { draft = null; S = { n: 'on', redo: 1 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); },
+  start: function () { S = { n: 'on', step: 0, redo: S.redo }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); },
   pick: function (d, b) {
-    if (!DB.profile && d.f !== 'goal') { // בחירה אחת: מסמנים מיד וממשיכים לבד, בלי לבנות את המסך מחדש
+    if (asking() && d.f !== 'goal') { // בחירה אחת: מסמנים מיד וממשיכים לבד, בלי לבנות את המסך מחדש
       draft[d.f] = d.f === 'sex' ? d.v : +d.v; if (d.v === 'm') draft.flags = draft.flags.filter(function (x) { return x !== 'preg' && x !== 'nurse'; });
       app.querySelectorAll('.op').forEach(function (o) { var on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
       clearTimeout(auto); auto = setTimeout(function () { A.next(); autoAt = Date.now(); }, 240); return;
@@ -402,14 +468,26 @@ var A = {
     if (k === 'goal') {
       if (draft.goal === 'lose' && !C.canLose(draft, draft.weight) || draft.goal !== 'keep' && C.has(draft, ['preg', 'nurse', 'ed'])) return fail('צריך לבחור אחת מהאפשרויות');
       draft.target = val('v'); if ((e = checkTarget(draft))) return fail(e);
-      var w = draft.weight; draft.start = w; draft.waistD = draft.waist ? today() : null; DB.opt.kosher = draft.kosher || 0; delete draft.kosher; delete draft.weight; DB.profile = draft; setW(today(), w); save(); draft = null; S = { n: 'home' }; day = today(); history.pushState({ s: S, day: day }, ''); render(); move('fade'); return scrollTo(0, 0);
+      var w = draft.weight, P = DB.profile; if (!P || draft.goal !== P.goal || draft.target !== P.target) draft.start = w; if (!P || draft.waist !== P.waist) draft.waistD = draft.waist ? today() : null; DB.opt.kosher = draft.kosher || 0; delete draft.kosher; delete draft.weight; DB.profile = draft; if (!P || w !== kgOn(today())) setW(today(), w); save(); draft = null; S = { n: 'home' }; day = today(); history.pushState({ s: S, day: day }, ''); render(); move('fade'); return scrollTo(0, 0);
     }
-    S = { n: 'on', step: i + 1 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); var f = document.getElementById('v'); if (f && k !== 'flags') f.focus({ preventScroll: true });
+    S = { n: 'on', step: i + 1, redo: S.redo }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); var f = document.getElementById('v'); if (f && k !== 'flags') f.focus({ preventScroll: true });
   },
   tab: function (d) { go(d.v); }, set: function () { draft = null; go('set'); }, close: function () { history.back(); }, weigh: function () { go('weigh'); },
   day: function (d) { var n = shift(day, +d.v); if (n <= today()) { day = n; history.replaceState({ s: S, day: day }, ''); render(); } },
   pickday: function (d) { day = d.v; history.replaceState({ s: S, day: day }, ''); render(); },
   food: function (d) { go('food', { m: d.m === undefined ? nowMeal() : +d.m }); var q = document.getElementById('q'); if (q) q.focus(); },
+  gram: function (d) { setGrams(grams() + +d.v); }, part: function (d) { setGrams(whole(S.f)[1] * d.v); },
+  quick: function (d) {
+    var i = +d.i, f = shown[i]; if (S.k && S.k.i === i) { S.k = null; return requick(); }
+    if (DB.opt.kosher && tagOf(f) === 'd' && meatTill() && day === today()) return A.choose(d); // יש המתנה בין בשר לחלב: עוברים למסך שמזהיר
+    S.k = { i: i, z: 0, c: firstCount(f), id: uid() }; S.cnt = (S.cnt || 0) + 1; if (quickSet()) { requick(); toast(nick(f.name) + ' נוסף'); }
+  },
+  qc: function (d) {
+    var k = S.k, c = k.c + +d.v; if (d.v > 0 && k.c < 1) c = 1; if (d.v < 0 && k.c <= 1) c = k.c > .5 ? .5 : 0; if (c > 30) return;
+    if (!c) { DB.foods = DB.foods.filter(function (x) { return x.id !== k.id; }); S.cnt--; S.k = null; save(); toast('הוסר'); return requick(); }
+    k.c = c; quickSet(); requick();
+  },
+  qz: function (d) { S.k.z = +d.v; S.k.c = 1; quickSet(); requick(); },
   refood: function () { fetchFoods(); results(); },
   choose: function (d) { var f = shown[+d.i]; history.replaceState({ s: S, day: day }, ''); go('amount', openAmount(f, S.m)); },
   manual: function () { history.replaceState({ s: S, day: day }, ''); go('manual', { m: S.m, q: S.q }); },
@@ -457,7 +535,8 @@ app.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'
 app.addEventListener('input', function (e) {
   var t = e.target; if (t.id === 'q') results();
   else if (t.id === 'at') S.at = t.value;
-  else if (t.id === 'amt') { S.a = t.value; document.getElementById('calc').innerHTML = amountInfo(grams()); }
+  else if (t.id === 'amt') { S.a = t.value; paint(grams()); }
+  else if (t.id === 'gr') setGrams(+t.value);
   else if (t.id === 'wm') { S.min = Math.round(num(t.value) || 0); document.getElementById('winfo').innerHTML = workInfo(); }
 });
 app.addEventListener('change', function (e) {

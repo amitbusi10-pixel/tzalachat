@@ -1,0 +1,65 @@
+'use strict';
+/* תמונה לכל סוג מאכל. ההצמדה לפי תחילת השם. אין התאמה ודאית: אין תמונה, ולא תמונה דומה.
+   המקורות: משרד החקלאות של ארצות הברית (USDA), נחלת הכלל, ו-Wikimedia Commons. הקרדיט ב-PIC_BY. */
+var PICS = [
+  ['cottage', /^(גבינת |יוגורט, )?קוטג'?(?=[ ,\d]|$)/, /זיתים|פשטידה|בצל|שמיר|פירות/],
+  ['milk', /^חלב(?=[ ,])/, /^חלב אם|אבק|מיובש|מרוכז|מאוכז|כחוש|טעם|בננה|מוקה|וניל|שוקו|סויה|קוקוס|שקד|אורז|שיבולת|עזים|עיזים|כבשים|נאקות|בופאלו|חלבון|יווני/],
+  ['hummus', /^(סלט )?חומוס(?=[ ,]|$)/, /גרגי?ר|מסבחה|רוטב|זעתר|לבנוני|יבש|מבושל|מטוגן|קלוי|וואט|קמח|חטיף|טחינה|בומבה|חריף|פול|פטריות|צנובר/],
+  ['banana', /^בננה(, (טריה|עם קליפה).*)?$/],
+  ['apple', /^תפוח עץ, עם קליפה \(/],
+  ['blueberries', /^אוכמניות(, טריות)?$/],
+  ['strawberries', /^תות שדה, טרי$/],
+  ['grapes', /^ענבים, .*טרי/],
+  ['watermelon', /^אבטיח(, טרי)?$/],
+  ['mandarin', /^קלמנטינה\/מנדרינה, משומר/],
+  ['brownrice', /^אורז מלא, (מבושל|תוצרת$)/],
+  ['oatmeal', /^(דייסת שיבולת שועל|שיבולת שועל, מבושל)/, /שוקולד|טעם/],
+  ['cheerios', /^דגני בוקר, צ'יריוס, /],
+  ['pancakes', /^פנקייק/, /יבשה|פירות/],
+  ['water', /^מים(, מי ברז| מסוננים| מינרלים מבוקבקים| מינרלים, Sxz| ללא פירוט)/],
+  ['tomato', /^עגבניה, טריה/],
+  ['cucumber', /^מלפפון, טרי, עם קליפה/],
+  ['potato', /^תפוחי אדמה, טריים, עם קליפה/],
+  ['broccoli', /^ברוקולי, טרי/],
+  ['cauliflower', /^כרובית, טריה/],
+  ['celery', /^סלרי, כרפס, (טרי|גבעולים)/],
+  ['onion', /^בצל לבן או אדום, טרי/],
+  ['chili', /^פלפל חריף, (אדום|עם גבעול)/],
+  ['avocado', /^אבוקדו( עם קליפה|$)/],
+  ['mango', /^מנגו, (טרי|עם קליפה)/],
+  ['kiwi', /^קיווי, (טרי|עם קליפה)/],
+  ['croissant', /^קרואסון (חמאה|פרווה)/],
+  ['tortilla', /^טורטי.*(קמח לבן|קמח חיטה)/, /מלא/],
+  ['parmesan', /^(פרמזן|גבינת פרמזן)/, /פתית|מגורד/],
+  ['olives', /^זיתים ירוקים, ממולאים/, /טבעות|פרוס|מבושל/],
+  ['peanuts', /^בוטנים,? (בלי|ללא) קליפה, קלויים/],
+  ['raisins', /^צימוקים(, ללא חרצנים)/],
+  ['egozi', /^(חטיף מתוק, )?אגוזי, עלית/],
+  ['pesekzman', /^(חטיף מתוק, )?פסק ?זמן/, /אצבעות|אגוז|ללא תוספת|מיני|גלידה|לבן/],
+  ['taami', /^(חטיף מתוק, )?טעמי(,|$)/],
+  ['chipcookie', /^עוגיות שוקו(לד)? ?-?צ['׳]?יפס/, /לבן|תחתית|בייגלה/],
+  ['coffee', /^קפה, מוכן מקפה טחון, (רגיל, כולל|נטול קפאין)/],
+  ['asparagus', /^אספרגוס, טרי/],
+  ['zucchini', /^קישואים, כהים/],
+  ['eggplant', /^חצילים טריים/, /שום/],
+  ['corn', /^תירס, טרי/],
+  ['brownie', /^בראוני/],
+  ['emmental', /^(גבינת? )?.*אמנטל/],
+  ['toast', /^לחם לבן, קלוי/],
+  ['bagel', /^בייגל אמריקאי/],
+  ['lasagna', /^לזניה בשרית/, /ירקות|תרד|חציל|גבינ|פטריות/],
+  ['pita', /^פיתה(,|$)/, /מלא|כוסמין|שיפון/],
+  ['eggs', /^ביצה קשה שלמה/],
+  ['scrambled', /^ביצה או חביתה/],
+  ['greenpepper', /^פלפל ירוק, טרי/],
+  ['butter', /^חמאה, (תנובה|ללא מלח, חפיסה|מלוחה, תנובה|חורפי)/],
+  ['bakedsalmon', /^דג סלמון אפוי/],
+  ['salami', /^(נקניק )?סלמי/],
+  ['cheddar', /^(גבינה צהובה 32% שומן, צ'דר|גבינת צ'דר)/]
+];
+// קרדיט לצלמים. התמונות נחתכו, הרקע נוקה והגודל הוקטן
+var PIC_BY = [["Mgmoscatello", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Cucumber_picture.jpg"], ["Fk", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:One_Potato.jpg"], ["JJ Harrison (https://www.jjharrison.com.au/)", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Broccolli_2.jpg"], ["Tiia Monto", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Cauliflower_2.jpg"], ["Colin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Onion_on_White.JPG"], ["Red_Pepper_03905-nevit.jpg: Nevit Dilmen (talk) derivative work: Amada44 (talk)", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Red_Pepper_-_on_white.jpg"], ["Mango_and_cross_sections.jpg: Fir0002/Flagstaffotos derivative work: Liangent", "GFDL 1.2", "https://commons.wikimedia.org/wiki/File:Mango_hedgehog.jpg"], ["Luc Viatour", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Kiwi_(Actinidia_chinensis)_1_Luc_Viatour.jpg"], ["Tiia Monto", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Parmigiano_Reggiano.jpg"], ["Paweł Kuźniar (Jojo_1, Jojo)", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Raisins_01.jpg"], ["Evan-Amos", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Asparagus-Bundle.jpg"], ["Horst Frank", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Aubergine.jpg"], ["Ɱ", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Chocolatebrownie.JPG"], ["jules / stonesoup", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Lasagne_-_stonesoup.jpg"], ["Justus Blümer from Deutschland", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Brown_chicken_eggs_(1).jpg"], ["André Karwath aka Aka", "CC BY-SA 2.5", "https://commons.wikimedia.org/wiki/File:Salami_aka.jpg"], ["Tiia Monto", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Baked_salmon_2.jpg"]];
+function picOf(name) {
+  var s = String(name).replace(/[׳’`]/g, "'"), r = PICS.filter(function (p) { return p[1].test(s) && !(p[2] && p[2].test(s)); })[0];
+  return r ? 'img/' + r[0] + '.jpg' : '';
+}
