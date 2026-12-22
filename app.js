@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-var VER = '0.2.0', KEY = 'tzalachat.v1', C = window.Calc, H = window.Cal, app = document.getElementById('app');
+var VER = '0.3.0', KEY = 'tzalachat.v1', C = window.Calc, H = window.Cal, app = document.getElementById('app');
 var MEALS = [['בוקר', '#E0A100'], ['צהריים', '#D8432B'], ['ביניים', '#2E8B57'], ['ערב', '#7a5bb5']];
 var FLAGS = [['preg', 'היריון'], ['nurse', 'הנקה'], ['insulin', 'סוכרת עם אינסולין או כדורים שמורידים סוכר'], ['kidney', 'מחלת כליות'], ['ed', 'הפרעת אכילה, בהווה או בעבר'], ['ill', 'מחלת לב, כבד או סרטן, או אחרי ניתוח קיצור קיבה']];
 var ACT = [['ישיבה רוב היום', 'משרד, נהיגה, לימודים'], ['תנועה בחלק מהיום', 'הרבה עמידה או הליכה'], ['עבודה פיזית', 'על הרגליים או סחיבה רוב היום']];
@@ -50,31 +50,39 @@ function sum(list, key) { var i = KEYS.indexOf(key); return list.reduce(function
 function dayPlan(d) {
   var r = C.plan(DB.profile, kgOn(d)); r.bonus = of(DB.workouts, d).reduce(function (s, x) { return s + x.back; }, 0); r.total = r.kcal + r.bonus; return r;
 }
-function go(n, o) { document.getElementById('toast').className = ''; S = Object.assign({ n: n }, o); history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); }
+function go(n, o) { document.getElementById('toast').className = ''; S = Object.assign({ n: n }, o); history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fade'); }
+// תנועה קצרה במעבר בין מסכים. לא מעכבת לחיצות
+function move(c) { app.className = c; }
 function home() { S = { n: 'home' }; history.replaceState({ s: S, day: day }, ''); render(); scrollTo(0, 0); }
-window.addEventListener('popstate', function (e) { S = (e.state && e.state.s) || { n: 'home' }; if (e.state && e.state.day) day = e.state.day; render(); });
+window.addEventListener('popstate', function (e) { S = (e.state && e.state.s) || { n: 'home' }; if (e.state && e.state.day) day = e.state.day; clearTimeout(auto); render(); move(DB.profile ? 'fade' : 'bw'); });
 
 // ---------- פתיחה ראשונה ----------
+var auto = 0, autoAt = 0; // מעבר אוטומטי אחרי בחירה אחת
 var STEPS = ['sex', 'age', 'height', 'weight', 'waist', 'act', 'flags', 'kosher', 'goal'];
 var RNG = { age: [19, 100, 'שנים'], height: [130, 220, 'ס״מ'], weight: [35, 250, 'ק״ג'], waist: [45, 200, 'ס״מ'], target: [35, 250, 'ק״ג'], neck: [20, 70, 'ס״מ'], hip: [60, 200, 'ס״מ'] };
-var ASK = { sex: 'מה המין?', age: 'מה הגיל?', height: 'מה הגובה?', weight: 'מה המשקל?', waist: 'מה היקף המותן?', act: 'איך נראה יום רגיל, בלי האימונים?', flags: 'משהו מאלה מתאים לך?', kosher: 'כמה זמן ממתינים בין בשר לחלב?', goal: 'מה המטרה?' };
+var ASK = { sex: 'מה המין?', age: 'מה הגיל?', height: 'מה הגובה?', weight: 'מה המשקל?', waist: 'מה היקף המותן?', act: 'איך נראה יום רגיל, בלי האימונים?', flags: 'משהו מאלה מתאים לך?', kosher: 'כמה זמן ממתינים בין בשר לחלב?', goal: 'מה המטרה שלך?' };
+var KICK = { sex: 'נעים להכיר', age: 'ממשיכים', height: 'יופי', weight: 'צעד אחר צעד', waist: 'כבר באמצע', act: 'קצת על היום שלך', flags: 'כדי לשמור עליך', kosher: 'כמעט סיימנו', goal: 'שאלה אחרונה' };
 var HELP = { sex: 'נדרש רק לנוסחת החישוב.', age: 'האפליקציה מיועדת לגיל 19 ומעלה.', weight: 'עדיף בבוקר, לפני האוכל.', waist: 'רשות. מודדים באמצע, בין הצלע התחתונה לעצם האגן, אחרי נשיפה. זה מדד טוב יותר ממשקל לבד.', act: 'את האימונים רושמים בנפרד, אז לא סופרים אותם כאן.', flags: 'רשות. כך האפליקציה יודעת מתי לא להציע ירידה במשקל.', kosher: 'האפליקציה תזכור מתי אכלת בשר, ותגיד ממתי אפשר חלבי. אפשר לשנות בהגדרות.' };
+function hiV() {
+  return '<div class="hi"><div class="hi-in">' + '<svg viewBox="0 0 350 290" width="250" style="max-width:80%" role="img" aria-label="היי"><g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M17 70V230M6 70V104Q6 118 17 118Q28 118 28 104V70"/><path d="M340 230V70Q325 84 325 130Q325 150 340 152"/></g><circle cx="175" cy="145" r="132" fill="#fff"/><g class="spin">' + arc(0, .17, MEALS[0][1]) + arc(.17, .43, MEALS[1][1]) + arc(.43, .5, MEALS[2][1]) + arc(.5, .62, MEALS[3][1]) + arc(.62, 1, '#e9e8ef') + '</g><text x="175" y="164" font-weight="700" font-size="58" fill="#1d1b2e" text-anchor="middle">היי</text></svg><h1>כיף שבאת לשולחן</h1><p>כמה שאלות קצרות, ונסדר צלחת שמתאימה בדיוק לך.</p></div><div class="hi-ft"><button class="cta yl" data-a="start">יאללה, מתחילים</button><p>הכול נשמר רק במכשיר שלך</p></div></div>';
+}
 function onboard() {
-  var k = STEPS[S.step || 0], i = S.step || 0, d = draft, h = '<div class="y" style="flex:1"><div class="hd"><div class="row"><b>שאלה ' + (i + 1) + ' מתוך ' + STEPS.length + '</b>' + (i ? '<button class="lnk" data-a="back">חזרה</button>' : '') + '</div><div class="pb" style="background:#fff;margin:4px 0 22px"><i style="background:var(--ink);width:' + (i + 1) / STEPS.length * 100 + '%"></i></div><h1>' + ASK[k] + '</h1>' + (HELP[k] ? '<p style="margin-top:6px">' + HELP[k] + '</p>' : '');
+  if (S.step === undefined) return hiV();
+  var k = STEPS[S.step], i = S.step, d = draft, h = '<div class="ob"><div class="ob-top"><button class="ic" data-a="back" aria-label="חזרה">›</button><div class="dots" role="img" aria-label="שאלה ' + (i + 1) + ' מתוך ' + STEPS.length + '">' + STEPS.map(function (_, j) { return '<i class="' + (j === i ? 'on' : j < i ? 'ok' : '') + '"></i>'; }).join('') + '</div><span class="ic"></span></div><div class="mv"><p class="kick">' + KICK[k] + '</p><h1>' + ASK[k] + '</h1>' + (HELP[k] ? '<p class="help">' + HELP[k] + '</p>' : '');
   if (k === 'sex') h += opt('sex', 'm', 'זכר') + opt('sex', 'f', 'נקבה');
   else if (k === 'act') ACT.forEach(function (a, j) { h += opt('act', j, a[0], a[1]); });
   else if (k === 'flags') h += flagBox(d);
   else if (k === 'kosher') WAIT.forEach(function (w) { h += opt('kosher', w[0], w[1]); });
   else if (k === 'goal') h += goalBox(d);
   else h += '<div class="big"><input id="v" aria-label="' + ASK[k] + '" inputmode="decimal" autocomplete="off" value="' + (d[k] || '') + '"><span>' + RNG[k][2] + '</span></div>';
-  h += '<p class="err" id="err" role="alert"></p></div></div><div class="foot"><button class="cta" data-a="next">' + (k === 'goal' ? 'להראות לי את הצלחת' : k === 'waist' ? 'המשך, או דילוג אם ריק' : 'המשך') + '</button></div>';
+  h += '<p class="err" id="err" role="alert"></p></div></div><div class="foot ob-ft"><button class="cta" data-a="next">' + (k === 'goal' ? 'להראות לי את הצלחת' : k === 'waist' ? 'המשך, או דילוג אם ריק' : 'המשך') + '</button></div>';
   return h;
-  function opt(f, v, t, s) { return '<button class="op' + (d[f] === v ? ' on' : '') + '" aria-pressed="' + (d[f] === v) + '" data-a="pick" data-f="' + f + '" data-v="' + v + '"><span>' + t + (s ? '<small>' + s + '</small>' : '') + '</span></button>'; }
+  function opt(f, v, t, s) { return '<button class="op' + (d[f] === v ? ' on' : '') + '" aria-pressed="' + (d[f] === v) + '" data-a="pick" data-f="' + f + '" data-v="' + v + '"><i class="c"></i><span>' + t + (s ? '<small>' + s + '</small>' : '') + '</span></button>'; }
 }
 function flagBox(d) { return '<div style="margin-top:12px">' + FLAGS.filter(function (f) { return d.sex === 'f' || (f[0] !== 'preg' && f[0] !== 'nurse'); }).map(function (f) { return '<label class="chk"><input type="checkbox" data-c="flag" value="' + f[0] + '"' + ((d.flags || []).indexOf(f[0]) >= 0 ? ' checked' : '') + '>' + f[1] + '</label>'; }).join('') + '</div>'; }
 function goalBox(d) {
   var kg = d.weight, ok = C.canLose(d, kg), h = '';
-  GOALS.forEach(function (g) { h += '<button class="op' + (d.goal === g[0] ? ' on' : '') + '" aria-pressed="' + (d.goal === g[0]) + '" data-a="pick" data-f="goal" data-v="' + g[0] + '"' + (g[0] === 'lose' && !ok || g[0] !== 'keep' && C.has(d, ['preg', 'nurse', 'ed']) ? ' disabled' : '') + '><span>' + g[1] + '<small>' + g[2] + '</small></span></button>'; });
+  GOALS.forEach(function (g) { h += '<button class="op' + (d.goal === g[0] ? ' on' : '') + '" aria-pressed="' + (d.goal === g[0]) + '" data-a="pick" data-f="goal" data-v="' + g[0] + '"' + (g[0] === 'lose' && !ok || g[0] !== 'keep' && C.has(d, ['preg', 'nurse', 'ed']) ? ' disabled' : '') + '><i class="c"></i><span>' + g[1] + '<small>' + g[2] + '</small></span></button>'; });
   if (!ok) h += '<p class="note">לפי מה שסימנת, האפליקציה לא תציע ירידה במשקל. כדאי לדבר על זה עם רופא או דיאטן.</p>';
   if (d.goal && d.goal !== 'keep') h += '<div class="big"><input id="v" aria-label="משקל יעד" inputmode="decimal" autocomplete="off" value="' + (d.target || '') + '"><span>ק״ג, משקל יעד</span></div>';
   return h;
@@ -98,25 +106,28 @@ function arc(a, b, col) {
   if (b - a < .002) return ''; if (b - a > .9995) b = a + .9995;
   function P(t, r) { var x = -Math.PI / 2 - t * 2 * Math.PI; return (175 + r * Math.cos(x)).toFixed(2) + ' ' + (145 + r * Math.sin(x)).toFixed(2); }
   var l = b - a > .5 ? 1 : 0;
-  return '<path d="M' + P(a, 122) + 'A122 122 0 ' + l + ' 0 ' + P(b, 122) + 'L' + P(b, 74) + 'A74 74 0 ' + l + ' 1 ' + P(a, 74) + 'Z" fill="' + col + '" stroke="#fff" stroke-width="2.5"/>';
+  return '<path d="M' + P(a, 122) + 'A122 122 0 ' + l + ' 0 ' + P(b, 122) + 'L' + P(b, 95) + 'A95 95 0 ' + l + ' 1 ' + P(a, 95) + 'Z" fill="' + col + '" stroke="#fff" stroke-width="2.5"/>';
 }
 function plate(list, r) {
   var eaten = sum(list, 'kcal'), h = hide(), quiet = h || r.none, whole = quiet ? Math.max(eaten, 1) : Math.max(r.total, eaten), t = 0, g = '';
   if (h) { var cnt = MEALS.filter(function (_, i) { return list.some(function (x) { return x.m === i; }); }).length; MEALS.forEach(function (m, i) { g += arc(i / 4, (i + 1) / 4, list.some(function (x) { return x.m === i; }) ? m[1] : '#e9e8ef'); }); }
   else { MEALS.forEach(function (m, i) { var k = sum(list.filter(function (x) { return x.m === i; }), 'kcal') / whole; g += arc(t, t + k, m[1]); t += k; }); if (t < .999) g += arc(t, 1, '#e9e8ef'); }
   var left = Math.round(r.total) - Math.round(eaten), big = h ? cnt : quiet ? f0(eaten) : f0(Math.abs(left)), sub = h ? 'ארוחות נרשמו' : quiet ? 'קלוריות נרשמו' : left >= 0 ? 'נשארו להיום' : 'מעל התוכנית';
-  return '<svg viewBox="0 0 350 290" width="100%" style="max-width:340px;margin:4px auto 0" role="img" aria-label="' + big + ' ' + sub + '"><g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M17 70V230M6 70V104Q6 118 17 118Q28 118 28 104V70"/><path d="M340 230V70Q325 84 325 130Q325 150 340 152"/></g><circle cx="175" cy="145" r="132" fill="#fff"/>' + g + '<text x="175" y="156" font-weight="800" font-size="' + (String(big).length > 4 ? 42 : 52) + '" fill="#1d1b2e" text-anchor="middle">' + big + '</text><text x="175" y="181" font-size="16" fill="#565368" text-anchor="middle" direction="rtl">' + sub + '</text></svg>';
+  return '<svg viewBox="0 0 350 290" width="100%" style="max-width:236px;margin:10px auto 0" role="img" aria-label="' + big + ' ' + sub + '"><g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M17 70V230M6 70V104Q6 118 17 118Q28 118 28 104V70"/><path d="M340 230V70Q325 84 325 130Q325 150 340 152"/></g><circle cx="175" cy="145" r="132" fill="#fff"/>' + g + '<text x="175" y="155" font-weight="700" font-size="' + 46 + '" fill="#1d1b2e" text-anchor="middle">' + big + '</text><text x="175" y="181" font-size="19" fill="#565368" text-anchor="middle" direction="rtl">' + sub + '</text></svg>';
 }
-function glass(name, eaten, goal, id) {
-  var k = goal ? Math.min(1, eaten / goal) : 0, y = 52 - 50 * k, left = Math.round(goal) - Math.round(eaten);
-  return '<div><svg width="32" height="52" viewBox="0 0 34 54" style="flex:none" aria-hidden="true"><path d="M2 2L6 52H28L32 2Z" fill="#dfe4f5"/><clipPath id="' + id + '"><path d="M2 2L6 52H28L32 2Z"/></clipPath><rect y="' + y.toFixed(1) + '" width="34" height="60" fill="#2b46a8" clip-path="url(#' + id + ')"/></svg><span>' + name + '<b class="n">' + (goal ? f0(Math.abs(left)) : f0(eaten)) + ' ג׳</b><small>' + (goal ? (left >= 0 ? 'נשארו<br>מ-' : 'מעל<br>') + f0(goal) : 'נרשמו') + '</small></span></div>';
+function glass(name, eaten, goal) {
+  var k = goal ? Math.min(100, eaten / goal * 100) : 0;
+  return '<div><span>' + name + '</span><b>' + f0(eaten) + (goal ? '<span> / ' + f0(goal) : '<span>') + ' ג׳</span></b>' + (goal ? '<div class="pb"><i style="width:' + k.toFixed(0) + '%"></i></div>' : '') + '</div>';
 }
+function hello() { if (day !== today()) return day === shift(today(), -1) ? 'אתמול' : 'הצלחת'; var h = new Date().getHours(); return h >= 5 && h < 12 ? 'בוקר טוב' : h >= 12 && h < 17 ? 'צהריים טובים' : h >= 17 && h < 21 ? 'ערב טוב' : 'לילה טוב'; }
+var WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], MN = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+function longDay(d) { var x = new Date(d + 'T12:00:00'); return 'יום ' + WD[x.getDay()] + ', ' + x.getDate() + ' ב' + MN[x.getMonth()] + (d.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + d.slice(0, 4)); }
 function homeV() {
   var P = DB.profile, L = of(DB.foods, day), r = dayPlan(day), h = hide(), quiet = h || r.none, wk = of(DB.workouts, day), x = '';
-  x += '<div class="hd b" style="padding-bottom:14px"><div class="row"><h1 style="font-size:24px">הצלחת</h1><button data-a="set" class="lnk" style="text-align:left">הגדרות</button></div><div class="row"><button data-a="day" data-v="-1" aria-label="היום הקודם" style="font-size:26px;text-align:center">›</button><b>' + nice(day) + '</b><button data-a="day" data-v="1" aria-label="היום הבא" style="font-size:26px;text-align:center' + (day >= today() ? ';opacity:.3" disabled' : '"') + '>‹</button></div>' + hebLine() + plate(L, r) + '<div class="lg">';
+  x += '<div class="hd b hm"><div class="row"><h1>' + hello() + '</h1><button data-a="set" class="set">הגדרות</button></div><div class="row dt"><button class="ic" data-a="day" data-v="-1" aria-label="היום הקודם">›</button><div><b>' + longDay(day) + '</b>' + hebLine() + '</div><button class="ic" data-a="day" data-v="1" aria-label="היום הבא"' + (day >= today() ? ' disabled' : '') + '>‹</button></div>' + plate(L, r) + '<div class="lg">';
   MEALS.forEach(function (m, i) { var l = L.filter(function (f) { return f.m === i; }); x += '<button data-a="food" data-m="' + i + '" aria-label="להוסיף ל' + m[0] + '"><i style="background:' + m[1] + '"></i>' + m[0] + '<b>' + (l.length ? h ? '✓' : f0(sum(l, 'kcal')) : '+') + '</b></button>'; });
-  x += '</div>' + (quiet ? '' : '<p style="font-size:15px;margin-top:6px;text-align:center">נאכלו ' + f0(sum(L, 'kcal')) + ' מתוך ' + f0(r.total) + ' קלוריות</p>') + '</div>';
-  if (!h) x += '<div class="gl">' + glass('חלבון', sum(L, 'p'), quiet || r.kidney ? 0 : r.protein, 'ga') + glass('שומן', sum(L, 'f'), quiet ? 0 : r.fat, 'gb') + glass('פחמימות', sum(L, 'c'), quiet ? 0 : r.carb, 'gc') + '</div>';
+  x += '</div>' + (quiet ? '' : '<p style="font-size:14px;margin-top:8px;text-align:center;opacity:.85">נאכלו ' + f0(sum(L, 'kcal')) + ' מתוך ' + f0(r.total) + ' קלוריות</p>') + '</div>';
+  if (!h) x += '<div class="gl">' + glass('חלבון', sum(L, 'p'), quiet || r.kidney ? 0 : r.protein) + glass('שומן', sum(L, 'f'), quiet ? 0 : r.fat) + glass('פחמימות', sum(L, 'c'), quiet ? 0 : r.carb) + '</div>';
   var tip = r.none ? 'לא מוצג יעד קלוריות, לפי מה שסימנת בפרטים. כדאי לקבל יעד אישי מרופא או דיאטן.' : r.kidney ? 'לא מוצג יעד חלבון בגלל מחלת כליות. את הכמות קובע הרופא.' : r.notes[0] === 'reached' ? 'הגעת ליעד. התוכנית עברה לשמירה על המשקל.' : r.notes[0] === 'floor' ? 'היעד הועלה למינימום בטוח, ולכן הקצב יהיה איטי יותר.' : r.notes[0] === 'noloss' ? 'התוכנית היא שמירה על המשקל, ולא ירידה.' : '';
   if (tip) x += '<div class="pad" style="padding-bottom:0"><p class="note" style="margin:0">' + tip + '</p></div>';
   x += cards();
@@ -130,7 +141,7 @@ function homeV() {
 }
 
 // ---------- שבת, חגים, צומות וכשרות ----------
-function hebLine() { if (!DB.opt.shab) return ''; var i = H.day(day); return '<p style="text-align:center;font-size:15px">' + i.heb + (i.names.length ? ' · <b>' + i.names.join(', ') + '</b>' : '') + '</p>'; }
+function hebLine() { if (!DB.opt.shab) return ''; var i = H.day(day); return '<p class="hb"><span>' + i.heb + '</span></p>' + (i.names.length ? '<p class="hn">' + i.names.join(' · ') + '</p>' : ''); }
 function card(cls, t, b, btn) { return '<div class="cd ' + cls + '"><b>' + t + '</b><p>' + b + '</p>' + (btn || '') + '</div>'; }
 function restBlock(d) { var a = d, b = d; while (H.day(H.next(a, -1)).rest) a = H.next(a, -1); while (H.day(H.next(b, 1)).rest) b = H.next(b, 1); return [a, b]; }
 // "השבת הרגילה": היום האחרון של שבת או חג שהסתיים ולא נרשם, ושבת קודמת שכן נרשמה
@@ -170,12 +181,21 @@ var SRC = { 1: 'ערכים מהמאגר האמריקאי (USDA). מנה ישרא
 // ---------- אוכל ----------
 function norm(s) { return s.toLowerCase().replace(/["'׳״`]/g, '').replace(/[^0-9a-zא-ת%.]+/g, ' ').trim(); }
 var products = [];
-function pack(j, src) { return j.foods.map(function (f) { var n = f[2]; while (n.length < KEYS.length) n.push(null); return { code: f[0], name: f[1], n: n, u: f[3], t: f[4], src: src || f[5] || 0, k: ' ' + norm(f[1]) + ' ' }; }); }
+// הכנת הרשימה במנות קטנות, כדי שלחיצות לא ימתינו לה
+function pack(j, src) {
+  var l = j.foods, o = [], i = 0;
+  return new Promise(function (ok) {
+    (function part() {
+      for (var e = Math.min(l.length, i + 400); i < e; i++) { var f = l[i], n = f[2]; while (n.length < KEYS.length) n.push(null); o.push({ code: f[0], name: f[1], n: n, u: f[3], t: f[4], src: src || f[5] || 0, k: ' ' + norm(f[1]) + ' ' }); }
+      if (i < l.length) setTimeout(part); else ok(o);
+    })();
+  });
+}
 function getJ(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
 var loading = false;
 function fetchFoods() {
   if (foods || loading) return; foodsErr = false; loading = true;
-  getJ('foods.json').then(function (j) { foods = pack(j); loaded(); return getJ('products.json').then(function (q) { products = pack(q, 4); loaded(); }, function () {}); }).catch(function () { foodsErr = true; loaded(); }).then(function () { loading = false; });
+  getJ('foods.json').then(function (j) { return pack(j); }).then(function (l) { foods = l; loaded(); return getJ('products.json').then(function (q) { return pack(q, 4); }).then(function (l) { products = l; loaded(); }).catch(function () {}); }).catch(function () { foodsErr = true; loaded(); }).then(function () { loading = false; });
 }
 function loaded() { if (S.n === 'gaps') render(); else results(); }
 var ALIAS = { הפוך: 'קפה הפוך', נסקפה: 'אינסטנט', אומלט: 'חביתה', קוקה: 'קולה', ויסקי: 'וויסקי', חלבה: 'חלבה', פרגית: 'פרגיות', צלעות: 'צלע', פיצוחים: 'גרעיני', שוקולטה: 'שוקולד', סטייק: 'סטייק' };
@@ -224,7 +244,7 @@ function amountV() {
   return top('y', esc(S.id ? 'עריכה' : 'כמה אכלת?')) + '<div class="pad"><h2>' + esc(f.name) + '</h2>' + kosherNote() + mealSel(S.m) + '<p class="q">במה מודדים?</p><div class="sel">' + u.slice(0, 12).map(function (x, i) { return '<button class="' + (i === S.u ? 'on' : '') + '" aria-pressed="' + (i === S.u) + '" data-a="unit" data-v="' + i + '">' + esc(x[0]) + (i ? ' <small style="color:inherit">' + fx(x[1]) + ' ג׳</small>' : '') + '</button>'; }).join('') + '</div><div class="big"><input id="amt" aria-label="כמות" inputmode="decimal" autocomplete="off" value="' + S.a + '"><span>' + esc(u[S.u][0]) + '</span></div><div id="calc" class="note">' + amountInfo(g) + '</div>' + (DB.opt.kosher ? tagSel(f) : '') + (SRC[f.src] && !hide() ? '<p style="margin-top:10px"><small>' + SRC[f.src] + '</small></p>' : '') + '<p class="err" id="err" role="alert"></p>' + (S.id ? '<button class="lnk" style="margin-top:10px" data-a="del">מחיקה מהיומן</button>' : '') + '</div><div class="sp"></div><div class="foot"><button class="cta" data-a="addfood">' + (S.id ? 'שמירה' : 'הוספה לצלחת') + '</button></div>';
 }
 function grams() { var u = [['גרם', 1]].concat(S.f.u || []), a = num(S.a); return a === null ? 0 : a * u[S.u][1]; }
-function amountInfo(g) { function v(i) { var n = S.f.n[i]; return n === null || n === undefined ? 'אין נתון' : fx(n * g / 100) + (i ? ' ג׳' : ''); } return hide() ? f0(g) + ' גרם' : '<b class="n" style="font-size:24px">' + v(0) + '</b> קלוריות, ' + f0(g) + ' גרם<br>חלבון ' + v(1) + ', שומן ' + v(2) + ', פחמימות ' + v(3); }
+function amountInfo(g) { function v(i) { var n = S.f.n[i]; return n === null || n === undefined ? 'אין נתון' : fx(n * g / 100) + (i ? ' ג׳' : ''); } return hide() ? f0(g) + ' גרם' : '<b class="n" style="font-size:19px">' + v(0) + '</b> קלוריות, ' + f0(g) + ' גרם<br>חלבון ' + v(1) + ', שומן ' + v(2) + ', פחמימות ' + v(3); }
 function manualV() {
   var F = [['nm', 'שם המאכל', 1], ['kc', 'קלוריות ל-100 גרם'], ['mp', 'חלבון, גרם'], ['mf', 'שומן, גרם'], ['mc', 'פחמימות, גרם'], ['mn', 'נתרן, מ״ג (רשות)'], ['ug', 'משקל יחידה אחת בגרם (רשות)']];
   return top('y', 'מאכל חדש', '<p>מעתיקים מהתווית, מהעמודה של 100 גרם.</p>') + '<div class="pad">' + F.map(function (f) { return '<label class="fld">' + f[1] + '<input id="' + f[0] + '" autocomplete="off"' + (f[2] ? ' maxlength="80" value="' + esc(S.q || '') + '"' : ' inputmode="decimal"') + '></label>'; }).join('') + '<p class="err" id="err" role="alert"></p></div><div class="sp"></div><div class="foot"><button class="cta" data-a="savemanual">המשך</button></div>';
@@ -236,21 +256,21 @@ function goalNow() { return C.plan(DB.profile, kgOn(day)).goal; }
 function workRes() { return C.workout(S.t, S.e, S.min, kgOn(day), goalNow()); }
 function workInfo() {
   if (!S.t || !S.min) return '<p class="mut">בוחרים סוג אימון ומשך, ורואים הערכה.</p>';
-  var r = workRes(), quiet = hide() || C.has(DB.profile, ['preg', 'nurse']); if (quiet) return '<b style="font-size:19px">' + S.min + ' דקות ' + C.W[S.t][0] + '</b>';
-  return '<div style="display:flex;gap:14px;align-items:center"><svg width="76" height="76" viewBox="0 0 86 86" style="flex:none" aria-hidden="true"><circle cx="43" cy="43" r="42" fill="#2b46a8"/><circle cx="43" cy="43" r="35" fill="#fff"/><text x="43" y="50" font-size="21" font-weight="700" fill="#1d1b2e" text-anchor="middle" direction="ltr">+' + r.back + '</text></svg><div><b style="font-size:19px;line-height:1.3">נוספות ' + r.back + ' קלוריות לצלחת</b><p><small>נשרפו בערך <bdi dir="ltr">' + r.lo + '–' + r.hi + '</bdi> מעבר למנוחה. מוסיפים רק חלק, כי הערכות כאלה נוטות להגזים.' + (C.W[S.t][5] ? ' לסוג הזה יש מעט מחקרים, אז ההערכה גסה.' : '') + '</small></p></div></div>';
+  var r = workRes(), quiet = hide() || C.has(DB.profile, ['preg', 'nurse']); if (quiet) return '<b style="font-size:16px">' + S.min + ' דקות ' + C.W[S.t][0] + '</b>';
+  return '<div style="display:flex;gap:14px;align-items:center"><svg width="54" height="54" viewBox="0 0 86 86" style="flex:none" aria-hidden="true"><circle cx="43" cy="43" r="42" fill="#2b46a8"/><circle cx="43" cy="43" r="35" fill="#fff"/><text x="43" y="50" font-size="21" font-weight="700" fill="#1d1b2e" text-anchor="middle" direction="ltr">+' + r.back + '</text></svg><div><b style="font-size:16px;line-height:1.3">נוספות ' + r.back + ' קלוריות לצלחת</b><p><small>נשרפו בערך <bdi dir="ltr">' + r.lo + '–' + r.hi + '</bdi> מעבר למנוחה. מוסיפים רק חלק, כי הערכות כאלה נוטות להגזים.' + (C.W[S.t][5] ? ' לסוג הזה יש מעט מחקרים, אז ההערכה גסה.' : '') + '</small></p></div></div>';
 }
 function workV() {
   var more = Object.keys(C.W).filter(function (k) { return MAIN.indexOf(k) < 0; }), oth = S.t && MAIN.indexOf(S.t) < 0;
-  function b(k, t) { var on = k === 'other' ? oth || S.more : S.t === k; return '<button class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" data-a="wtype" data-v="' + k + '"><svg viewBox="0 0 40 30" width="40" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>' + t + '</button>'; }
+  function b(k, t) { var on = k === 'other' ? oth || S.more : S.t === k; return '<button class="' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" data-a="wtype" data-v="' + k + '"><svg viewBox="0 0 40 30" width="30" height="23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>' + t + '</button>'; }
   var x = '<div class="g" style="flex:1">' + top('', 'איזה אימון היה?', '<p>' + nice(day) + '</p><div class="tt">' + MAIN.map(function (k) { return b(k, C.W[k][0]); }).join('') + b('other', 'סוג אחר') + '</div>' + (oth || S.more ? '<div class="st">' + more.map(function (k) { return '<button data-a="wtype" data-v="' + k + '" aria-pressed="' + (S.t === k) + '"' + (S.t === k ? ' style="background:var(--ink);color:#fff"' : '') + '>' + C.W[k][0] + '</button>'; }).join('') + '</div>' : '') +
-    '<p class="q">כמה דקות?</p><div class="du">' + DUR.map(function (d) { return '<button class="' + (S.min === d && !S.free ? 'on' : '') + '" data-a="wmin" data-v="' + d + '">' + d + '</button>'; }).join('') + '<button class="' + (S.free ? 'on' : '') + '" data-a="wfree" style="font-size:15px">אחר</button></div>' + (S.free ? '<div class="big" style="margin-top:8px"><input id="wm" aria-label="דקות" inputmode="numeric" autocomplete="off" value="' + (S.min || '') + '"><span>דקות</span></div>' : '') +
+    '<p class="q">כמה דקות?</p><div class="du">' + DUR.map(function (d) { return '<button class="' + (S.min === d && !S.free ? 'on' : '') + '" data-a="wmin" data-v="' + d + '">' + d + '</button>'; }).join('') + '<button class="' + (S.free ? 'on' : '') + '" data-a="wfree" style="font-size:14px">אחר</button></div>' + (S.free ? '<div class="big" style="margin-top:8px"><input id="wm" aria-label="דקות" inputmode="numeric" autocomplete="off" value="' + (S.min || '') + '"><span>דקות</span></div>' : '') +
     '<p class="q">כמה התאמצת?</p><div class="in">' + ['קצת', 'בינוני', 'הרבה'].map(function (t, i) { return '<button class="' + (S.e === i ? 'on' : '') + '" aria-pressed="' + (S.e === i) + '" data-a="weff" data-v="' + i + '">' + t + '</button>'; }).join('') + '</div><label class="chk" style="margin-top:8px"><input type="checkbox" data-c="str"' + (S.str ? ' checked' : '') + '>לספור גם כאימון כוח</label>') + '</div>';
   return x + '<div class="foot"><div id="winfo">' + workInfo() + '</div><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:10px" data-a="savework">שמירה</button>' + (S.id ? '<button class="lnk" style="margin-top:6px" data-a="delwork">מחיקת האימון</button>' : '') + '</div>';
 }
 function worksV() {
   var s = new Date(day + 'T12:00:00'), st = shift(day, -s.getDay()), en = shift(st, 6), wk = DB.workouts.filter(function (w) { return w.d >= st && w.d <= en; }), act = wk.reduce(function (a, w) { return a + w.act; }, 0), str = wk.filter(function (w) { return w.str; }).length;
   var names = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'], quiet = hide() || C.has(DB.profile, ['preg', 'nurse']);
-  var x = '<div class="hd g"><h1>האימונים שלי</h1><p>השבוע של ' + nice(day) + '</p><div class="row" style="margin-top:14px;gap:4px">' + names.map(function (n, i) { var d = shift(st, i), on = of(DB.workouts, d).length; return '<button data-a="pickday" data-v="' + d + '"' + (d > today() ? ' disabled' : '') + ' aria-label="' + nice(d) + (on ? ', היה אימון' : '') + '" style="flex:1;text-align:center"><svg viewBox="0 0 36 36" width="36" height="36" style="margin:auto"><circle cx="18" cy="18" r="16" fill="' + (on ? '#1d1b2e' : '#fff') + '"' + (d === day ? ' stroke="#2b46a8" stroke-width="4"' : '') + '/>' + (on ? '<path d="M11 18L16 23L25 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>' + n + '</button>'; }).join('') + '</div></div><div class="pad">';
+  var x = '<div class="hd g"><h1>האימונים שלי</h1><p>השבוע של ' + nice(day) + '</p><div class="row" style="margin-top:14px;gap:4px">' + names.map(function (n, i) { var d = shift(st, i), on = of(DB.workouts, d).length; return '<button data-a="pickday" data-v="' + d + '"' + (d > today() ? ' disabled' : '') + ' aria-label="' + nice(d) + (on ? ', היה אימון' : '') + '" style="flex:1;text-align:center"><svg viewBox="0 0 36 36" width="28" height="28" style="margin:0 auto 2px"><circle cx="18" cy="18" r="16" fill="' + (on ? '#1d1b2e' : '#fff') + '"' + (d === day ? ' stroke="#2b46a8" stroke-width="4"' : '') + '/>' + (on ? '<path d="M11 18L16 23L25 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>' + n + '</button>'; }).join('') + '</div></div><div class="pad">';
   x += '<div class="row"><b>דקות פעילות</b><span>' + act + ' מתוך 150</span></div><div class="pb"><i style="width:' + Math.min(100, act / 1.5) + '%"></i></div><div class="row" style="margin-top:12px"><b>אימוני כוח</b><span>' + str + ' מתוך 2</span></div><div class="pb"><i style="width:' + Math.min(100, str * 50) + '%"></i></div><p style="margin-top:8px"><small>היעד השבועי של ארגון הבריאות העולמי. מאמץ גבוה נספר כפול. פילאטיס ויוגה קלים לא נספרים כדקות, אבל בהחלט נחשבים לתנועה.</small></p>';
   var all = DB.workouts.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 60);
   x += '<h2 style="margin-top:20px">מה עשיתי</h2>' + (all.length ? all.map(function (w) { return '<button class="li" data-a="ework" data-id="' + w.id + '"><span>' + esc(w.name) + '<small>' + nice(w.d) + ', ' + w.min + ' דקות, מאמץ ' + ['קל', 'בינוני', 'גבוה'][w.e] + '</small></span><b>' + (quiet ? '' : '+' + w.back) + '</b></button>'; }).join('') : '<p class="mut" style="padding:12px 0">עוד לא נרשמו אימונים.</p>');
@@ -297,7 +317,7 @@ function gapsV() {
   function rows(l) { return l.map(function (z) { var i = offers.push(z.f) - 1; return '<button class="li" data-a="offer" data-v="' + i + '"><span>' + esc(z.f.name) + '<small>' + esc(z.f.lbl) + '</small></span><b>+' + Math.round(z.share * 100) + '%</b></button>'; }).join(''); }
   L.slice(0, S.all ? 20 : 3).forEach(function (g) {
     var ix = KEYS.indexOf(g.k), a = C.sources(mine, ix, g.r, o).slice(0, 3), kind = {}, b = C.sources(ideas, ix, g.r, o).filter(function (z) { var w = z.f.name.split(/[ ,]/), k = w[0] === 'דג' || w[0] === 'סלט' ? w[1] : w[0]; if (kind[k]) return false; return kind[k] = true; }).slice(0, a.length > 1 ? 2 : 3), pc = Math.round(g.v / g.r * 100);
-    x += '<section style="margin-top:20px"><div class="row"><h2>' + NUT[g.k][0] + '</h2><span>' + pc + '% מהמומלץ</span></div><div class="pb"><i style="width:' + pc + '%"></i></div>' + (a.length ? '<p class="q" style="font-size:16px">מהמאכלים שכבר נרשמו</p>' + rows(a) : '') + (b.length ? '<p class="q" style="font-size:16px">רעיונות חדשים</p>' + rows(b) : '') + (!a.length && !b.length ? '<p class="mut" style="margin-top:8px">' + (foods ? 'לא מצאתי מאכל רגיל שמוסיף הרבה.' : 'טוען מאכלים...') + '</p>' : '') + (g.k === 'vd' ? '<p style="margin-top:6px"><small>קשה להגיע לכמות המומלצת של ויטמין D מאוכל בלבד. אפשר לשאול את הרופא.</small></p>' : '') + '</section>';
+    x += '<section style="margin-top:20px"><div class="row"><h2>' + NUT[g.k][0] + '</h2><span>' + pc + '% מהמומלץ</span></div><div class="pb"><i style="width:' + pc + '%"></i></div>' + (a.length ? '<p class="q" style="font-size:15px">מהמאכלים שכבר נרשמו</p>' + rows(a) : '') + (b.length ? '<p class="q" style="font-size:15px">רעיונות חדשים</p>' + rows(b) : '') + (!a.length && !b.length ? '<p class="mut" style="margin-top:8px">' + (foods ? 'לא מצאתי מאכל רגיל שמוסיף הרבה.' : 'טוען מאכלים...') + '</p>' : '') + (g.k === 'vd' ? '<p style="margin-top:6px"><small>קשה להגיע לכמות המומלצת של ויטמין D מאוכל בלבד. אפשר לשאול את הרופא.</small></p>' : '') + '</section>';
   });
   if (L.length > 3 && !S.all) x += '<button class="cta w" style="margin-top:16px" data-a="allgaps">עוד ' + (L.length - 3) + ' רכיבים</button>';
   return x + (w.miss.length ? '<p class="note">אין מספיק נתונים על: ' + w.miss.join(', ') + '.</p>' : '') + '<p style="margin-top:12px"><small>האחוז ליד מאכל: כמה הוא מוסיף מהכמות היומית המומלצת. זו הערכה לפי מה שנרשם, ולא בדיקה של חוסר בגוף. לא מתחילים תוסף בלי לשאול רופא.</small></p></div>';
@@ -310,7 +330,7 @@ function bodyV() {
   var P = DB.profile, l = C.trend(sortedW()), now = l[l.length - 1], first = l[0], h = hide(), r = C.plan(P, now.kg), x = '<div class="hd p"><h1>הגוף שלי</h1>';
   if (h) return x + '<p>מספרי משקל וקלוריות מוסתרים, לפי מה שסימנת בפרטים.</p></div><div class="pad"><p class="note">אם האוכל או המשקל מעסיקים אותך הרבה, כדאי לדבר עם רופא או דיאטן שמכיר את התחום.</p></div>' + bar('body');
   var has = P.target && P.goal !== 'keep' && Math.abs(P.start - P.target) > .05, k = has ? Math.max(0, Math.min(1, (P.start - now.kg) / (P.start - P.target))) : 0;
-  x += '<p class="n" style="font-size:44px;margin-top:8px">' + f1(now.kg) + ' <span style="font-size:20px">ק״ג</span></p><p>' + nice(now.d) + (l.length > 1 ? ', מגמה ' + f1(now.t) : '') + '</p>';
+  x += '<p class="n" style="font-size:32px;margin-top:8px">' + f1(now.kg) + ' <span style="font-size:17px">ק״ג</span></p><p>' + nice(now.d) + (l.length > 1 ? ', מגמה ' + f1(now.t) : '') + '</p>';
   if (has) { var w = C.weeks(P, now.kg); x += '<div class="pb" style="background:#fff;height:16px;border-radius:8px;margin-top:12px"><i style="background:var(--ink);width:' + k * 100 + '%"></i></div><div class="row" style="margin-top:4px"><span>התחלה ' + f1(P.start) + '</span><span>יעד ' + f1(P.target) + '</span></div><p style="margin-top:6px">' + (r.notes[0] === 'reached' ? 'הגעת ליעד.' : 'נשארו ' + f1(Math.abs(P.target - now.kg)) + ' ק״ג.' + (w ? ' לפי התוכנית, בערך ' + w + ' שבועות.' : '')) + '</p>'; }
   x += '<button class="cta" style="margin-top:14px" data-a="weigh">שקילה חדשה</button></div><div class="pad">' + chart(l) + '</div><div class="ti" style="padding-top:0">';
   var b = C.bmi(now.kg, P.height);
@@ -337,10 +357,11 @@ function setV() {
   x += '<h2 style="margin-top:18px">המטרה</h2><div class="g" style="border-radius:22px;padding:4px 14px 16px;margin-top:8px">' + goalBox(P) + '</div><p class="err" id="err" role="alert"></p><button class="cta" style="margin-top:14px" data-a="saveset">שמירת הפרטים</button>';
   x += '<h2 style="margin-top:28px">כשרות, שבת וחגים</h2><label class="fld">המתנה בין בשר לחלב<select id="o_kosher">' + WAIT.map(function (w) { return '<option value="' + w[0] + '"' + (DB.opt.kosher === w[0] ? ' selected' : '') + '>' + w[1] + '</option>'; }).join('') + '</select></label><label class="chk" style="margin-top:8px"><input type="checkbox" id="o_shab"' + (DB.opt.shab ? ' checked' : '') + '>תאריך עברי, שבת, חגים וצומות</label><label class="fld">זמני שבת לפי<select id="o_city">' + Object.keys(H.CITY).map(function (c) { return '<option value="' + c + '"' + (DB.opt.city === c ? ' selected' : '') + '>' + H.CITY[c][0] + '</option>'; }).join('') + '</select></label><p style="margin-top:8px"><small>נשמר מיד. הסימון בשרי, חלבי או פרווה הוא לפי שם המאכל, והוא לא אישור כשרות. הזמנים משוערים, כדאי לבדוק בלוח מקומי.</small></p>';
   x += '<h2 style="margin-top:28px">הנתונים שלי</h2><p class="mut">הכול נשמר רק במכשיר הזה. מחיקת נתוני הדפדפן תמחק גם אותם, אז כדאי לשמור גיבוי מדי פעם.</p><button class="cta w" style="margin-top:10px" data-a="export">שמירת גיבוי לקובץ</button><label class="cta w" style="margin-top:10px;cursor:pointer;line-height:38px">שחזור מגיבוי<input id="imp" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="lnk" style="margin-top:14px;color:#a3210d" data-a="wipe">' + (S.sure ? 'לחיצה נוספת תמחק הכול לצמיתות' : 'מחיקת כל הנתונים') + '</button>';
-  return x + '<h2 style="margin-top:24px">על החישובים</h2><p class="mut" style="font-size:15px">אלה הערכות סטטיסטיות, לא בדיקה רפואית ולא תחליף לרופא או דיאטן. אצל אדם מסוים הטעות יכולה להיות כמה מאות קלוריות. בזמן אימון, כאב בחזה, קוצר נשימה חריג או עילפון: להפסיק ולפנות לרופא.<br><br>המאכלים: מאגר התזונה הלאומי, משרד הבריאות, data.gov.il; השלמות מ-<bdi>USDA FoodData Central</bdi>; מוצרי סופר מ-<bdi>Open Food Facts</bdi> (openfoodfacts.org, רישיון ODbL). נלקחו ב-22.12.2026. הוצאה יומית: האקדמיות הלאומיות של ארה״ב, 2023. אימונים: <bdi>Compendium of Physical Activities 2024</bdi>. ויטמינים: ערכי DRI. יחס מותן לגובה: NICE.</p><p style="margin-top:16px"><small>גרסה ' + VER + '</small></p></div>';
+  return x + '<h2 style="margin-top:24px">על החישובים</h2><p class="mut" style="font-size:14px">אלה הערכות סטטיסטיות, לא בדיקה רפואית ולא תחליף לרופא או דיאטן. אצל אדם מסוים הטעות יכולה להיות כמה מאות קלוריות. בזמן אימון, כאב בחזה, קוצר נשימה חריג או עילפון: להפסיק ולפנות לרופא.<br><br>המאכלים: מאגר התזונה הלאומי, משרד הבריאות, data.gov.il; השלמות מ-<bdi>USDA FoodData Central</bdi>; מוצרי סופר מ-<bdi>Open Food Facts</bdi> (openfoodfacts.org, רישיון ODbL). נלקחו ב-22.12.2026. הוצאה יומית: האקדמיות הלאומיות של ארה״ב, 2023. אימונים: <bdi>Compendium of Physical Activities 2024</bdi>. ויטמינים: ערכי DRI. יחס מותן לגובה: NICE.</p><p style="margin-top:16px"><small>גרסה ' + VER + '</small></p></div>';
 }
 
 function render() {
+  app.className = '';
   if (!DB.profile) { if (!draft) draft = { flags: [], act: null, goal: null }; app.innerHTML = onboard(); }
   else {
     if (S.n === 'set' && !draft) draft = editDraft();
@@ -364,18 +385,26 @@ var A = {
     copy(d.from, d.v); if (!H.day(shift(d.v, -1)).rest) copy(shift(d.from, -1), shift(d.v, -1), 3);
     DB.foods = DB.foods.concat(add); if (save()) { day = d.v; history.replaceState({ s: S, day: day }, ''); render(); scrollTo(0, 0); toast('נוספו ' + add.length + ' מאכלים', function () { DB.foods = old; }); }
   },
-  pick: function (d) { var f = d.f, v = f === 'act' || f === 'kosher' ? +d.v : d.v; if (S.n === 'set') keepSet(); else if (f === 'goal') { var t = val('v'); if (t !== null) draft.target = t; } draft[f] = v; if (f === 'sex' && v === 'm') draft.flags = draft.flags.filter(function (x) { return x !== 'preg' && x !== 'nurse'; }); var y = scrollY; render(); scrollTo(0, y); },
-  back: function () { history.back(); },
+  start: function () { S = { n: 'on', step: 0 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); },
+  pick: function (d, b) {
+    if (!DB.profile && d.f !== 'goal') { // בחירה אחת: מסמנים מיד וממשיכים לבד, בלי לבנות את המסך מחדש
+      draft[d.f] = d.f === 'sex' ? d.v : +d.v; if (d.v === 'm') draft.flags = draft.flags.filter(function (x) { return x !== 'preg' && x !== 'nurse'; });
+      app.querySelectorAll('.op').forEach(function (o) { var on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); });
+      clearTimeout(auto); auto = setTimeout(function () { A.next(); autoAt = Date.now(); }, 240); return;
+    }
+    var f = d.f, v = f === 'act' || f === 'kosher' ? +d.v : d.v; if (S.n === 'set') keepSet(); else if (f === 'goal') { var t = val('v'); if (t !== null) draft.target = t; } draft[f] = v; if (f === 'sex' && v === 'm') draft.flags = draft.flags.filter(function (x) { return x !== 'preg' && x !== 'nurse'; }); var y = scrollY; render(); scrollTo(0, y); },
+  back: function () { clearTimeout(auto); history.back(); },
   next: function () {
+    clearTimeout(auto); if (Date.now() - autoAt < 300) return; // לחיצה שנשארה מהשאלה הקודמת
     var i = S.step || 0, k = STEPS[i], e = '';
     if (RNG[k]) { var v = val('v'); if (k === 'waist' && v === null && !document.getElementById('v').value.trim()) draft.waist = null; else if ((e = check(k, v))) return fail(k === 'age' && v !== null && v < 19 ? 'האפליקציה מיועדת לגיל 19 ומעלה. בגיל צעיר יותר כדאי להתייעץ עם רופא.' : e); else draft[k] = k === 'age' ? Math.floor(v) : v; }
     else if (k !== 'flags' && (draft[k] === null || draft[k] === undefined)) return fail('צריך לבחור אחת מהאפשרויות');
     if (k === 'goal') {
       if (draft.goal === 'lose' && !C.canLose(draft, draft.weight) || draft.goal !== 'keep' && C.has(draft, ['preg', 'nurse', 'ed'])) return fail('צריך לבחור אחת מהאפשרויות');
       draft.target = val('v'); if ((e = checkTarget(draft))) return fail(e);
-      var w = draft.weight; draft.start = w; draft.waistD = draft.waist ? today() : null; DB.opt.kosher = draft.kosher || 0; delete draft.kosher; delete draft.weight; DB.profile = draft; setW(today(), w); save(); draft = null; S = { n: 'home' }; day = today(); history.pushState({ s: S, day: day }, ''); render(); return scrollTo(0, 0);
+      var w = draft.weight; draft.start = w; draft.waistD = draft.waist ? today() : null; DB.opt.kosher = draft.kosher || 0; delete draft.kosher; delete draft.weight; DB.profile = draft; setW(today(), w); save(); draft = null; S = { n: 'home' }; day = today(); history.pushState({ s: S, day: day }, ''); render(); move('fade'); return scrollTo(0, 0);
     }
-    S = { n: 'on', step: i + 1 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); var f = document.getElementById('v'); if (f && k !== 'flags') f.focus();
+    S = { n: 'on', step: i + 1 }; history.pushState({ s: S, day: day }, ''); render(); scrollTo(0, 0); move('fw'); var f = document.getElementById('v'); if (f && k !== 'flags') f.focus({ preventScroll: true });
   },
   tab: function (d) { go(d.v); }, set: function () { draft = null; go('set'); }, close: function () { history.back(); }, weigh: function () { go('weigh'); },
   day: function (d) { var n = shift(day, +d.v); if (n <= today()) { day = n; history.replaceState({ s: S, day: day }, ''); render(); } },
@@ -458,6 +487,8 @@ if (!DB.profile) S = { n: 'on' };
 history.replaceState({ s: S, day: day }, ''); render();
 var opened = today(); document.addEventListener('visibilitychange', function () { if (!document.hidden && opened !== today()) { if (day === opened) day = today(); opened = today(); if (S.n === 'home') render(); } });
 setInterval(function () { if (!document.hidden && S.n === 'home' && DB.profile && DB.opt.kosher && !document.getElementById('toast').className) re(); }, 6e4);
+setTimeout(fetchFoods, 900);
+document.addEventListener('touchstart', function () {}, { passive: true }); // מפעיל את סימון הלחיצה באייפון
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
 })();
